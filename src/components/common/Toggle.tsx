@@ -24,8 +24,8 @@ function Toggle({
         onCheckedChange={(value) => onCheckedChange?.(value)}
         disabled={disabled}
         className={cn(
-          'relative inline-flex h-7 w-13.5 shrink-0 items-center rounded-full px-1 transition-colors outline-none disabled:cursor-not-allowed',
-          disabled ? 'bg-[#F1F1F5]' : checked ? 'bg-green-600' : 'bg-[#A5ADB8]'
+          'relative inline-flex h-6.5 w-13.5 shrink-0 items-center rounded-full px-0.75 transition-colors outline-none disabled:cursor-not-allowed',
+          disabled ? 'bg-[#F1F1F5]' : checked ? 'bg-rust-600' : 'bg-[#A5ADB8]'
         )}
       >
         <span
@@ -50,7 +50,7 @@ function Toggle({
           data-slot="toggle-thumb"
           className={cn(
             'size-5 shrink-0 rounded-full shadow transition-transform duration-200 ease-in-out',
-            checked ? 'translate-x-6.5' : 'translate-x-0',
+            checked ? 'translate-x-7' : 'translate-x-0',
             disabled ? 'bg-[#DBDBE4]' : 'bg-white'
           )}
         />
