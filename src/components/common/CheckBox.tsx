@@ -8,12 +8,12 @@ import { cn } from '@/lib/utils';
 
 // 바깥 박스
 const checkboxControlVariants = cva(
-  'group/checkbox relative flex shrink-0 items-center justify-center rounded-[4px] border-[1.5px] border-gray-300 outline-none focus-visible:ring-2 focus-visible:ring-ring data-checked:border-rust-600 data-disabled:cursor-not-allowed data-disabled:border-gray-400 data-disabled:bg-gray-200',
+  'group/checkbox peer relative flex shrink-0 items-center justify-center rounded-[4px] border-[1.5px] border-gray-300 outline-none focus-visible:ring-2 focus-visible:ring-ring data-checked:border-rust-600 data-disabled:cursor-not-allowed data-disabled:border-gray-400 data-disabled:bg-gray-200',
   {
     variants: {
       size: {
         large: 'size-6',
-        medium: 'size-4.5',
+        medium: 'size-5',
       },
     },
     defaultVariants: {
@@ -29,7 +29,7 @@ const checkboxIndicatorVariants = cva(
     variants: {
       size: {
         large: 'size-4',
-        medium: 'size-3',
+        medium: 'size-3.5',
       },
     },
     defaultVariants: {
@@ -38,17 +38,22 @@ const checkboxIndicatorVariants = cva(
   }
 );
 
-const checkboxLabelVariants = cva('text-gray-800', {
-  variants: {
-    size: {
-      large: 'text-b1',
-      medium: 'text-b2',
+const checkboxLabelVariants = cva(
+  'text-text-default peer-data-disabled:text-text-sub',
+  {
+    variants: {
+      size: {
+        large:
+          'text-b1 peer-data-checked:text-h3 peer-data-disabled:peer-data-checked:text-b1',
+        medium:
+          'text-b2 peer-data-checked:text-h4 peer-data-disabled:peer-data-checked:text-b2',
+      },
     },
-  },
-  defaultVariants: {
-    size: 'large',
-  },
-});
+    defaultVariants: {
+      size: 'large',
+    },
+  }
+);
 
 const checkboxDescriptionVariants = cva('text-gray-600', {
   variants: {

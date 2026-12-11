@@ -3,21 +3,22 @@
 import React from 'react';
 import { Input as InputPrimitive } from '@base-ui/react/input';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { cn } from 'cn';
+
+import { cn } from '@/lib/utils';
 
 const inputVariants = cva(
-  'flex w-full min-w-0 rounded-lg border bg-transparent transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50',
+  'flex w-full min-w-0 items-center gap-2 border bg-bg-default text-text-default outline-none transition-colors placeholder:text-text-disabled focus-visible:border-rust-600 disabled:cursor-not-allowed disabled:bg-bg-deep disabled:text-text-disabled disabled:placeholder:text-text-disabled',
   {
     variants: {
       state: {
-        default: 'border-input',
-        error: 'border-[#ff383c]',
-        completed: 'border-green-600',
+        default: 'border-border-default',
+        completed: 'border-border-default',
+        error: 'border-system-alert',
       },
       size: {
-        small: 'h-9 px-2.5 py-1 text-[0.875rem]',
-        medium: 'h-11 px-3 py-1.5 text-[1rem] md:text-[0.875rem]',
-        large: 'h-13 px-3.5 py-2 text-[1rem]',
+        small: 'rounded-[6px] px-4 py-2.5 text-b3',
+        medium: 'rounded-[6px] px-4 py-3 text-b3',
+        large: 'rounded-[8px] px-4 py-3 text-b2',
       },
     },
     defaultVariants: {
@@ -35,7 +36,7 @@ export interface InputProps
 }
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, state, size, icon, ...props }, ref) => {
+  ({ className, state, size = 'medium', icon, ...props }, ref) => {
     return (
       <div className="relative flex w-full items-center">
         <InputPrimitive
@@ -43,13 +44,18 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           data-slot="input"
           className={cn(
             inputVariants({ state, size }),
-            icon && 'pr-9',
+            icon && (size === 'large' ? 'pr-12' : 'pr-11'),
             className
           )}
           {...props}
         />
         {icon && (
-          <span className="absolute right-3 flex items-center text-[#555]">
+          <span
+            className={cn(
+              'absolute right-4 flex shrink-0 items-center justify-center text-icon-default',
+              size === 'large' ? 'size-6' : 'size-5'
+            )}
+          >
             {icon}
           </span>
         )}
