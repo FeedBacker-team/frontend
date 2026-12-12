@@ -10,6 +10,7 @@ import { MobileFallback } from '@/components/layout/MobileFallback';
 const HIDE_SHELL = [
   '/ex',
   '/login',
+  '/reset-password',
   '/signup',
   '/profile',
   '/oauth/kakao/callback',

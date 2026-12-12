@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type CSSProperties } from 'react';
+import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -9,38 +9,13 @@ import { useForm } from 'react-hook-form';
 
 import { Button } from '@/components/common/Button';
 import { Input } from '@/components/common/Input';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@/components/common/Tooltip';
+import { FieldError } from '@/components/domain/auth/FieldError';
 import { KakaoLoginButton } from '@/components/domain/auth/KakaoLoginButton';
 import { AuthError } from '@/apis/auth';
 import { useLogin } from '@/hooks/useAuth';
 import { establishAuthSession } from '@/lib/auth/session';
 import { loginSchema, type LoginFormValues } from '@/lib/schemas/auth';
 import { cn } from '@/lib/utils';
-
-function FieldError({ id, message }: { id: string; message: string }) {
-  return (
-    <p
-      id={id}
-      role="alert"
-      className="flex items-center gap-1 text-c2 text-system-alert"
-    >
-      <span
-        aria-hidden
-        className="block size-5 shrink-0 bg-system-alert mask-(--field-error-icon) mask-center mask-contain mask-no-repeat"
-        style={
-          {
-            '--field-error-icon': 'url(/icons/alert-circle.svg)',
-          } as CSSProperties
-        }
-      />
-      {message}
-    </p>
-  );
-}
 
 function LoginForm() {
   const router = useRouter();
@@ -170,22 +145,12 @@ function LoginForm() {
             회원가입
           </Link>
           <span className="h-4 w-px bg-divider-default" />
-          <Tooltip>
-            <TooltipTrigger
-              closeOnClick={false}
-              render={
-                <button
-                  type="button"
-                  className="flex-1 cursor-pointer text-center text-c1 text-text-sub"
-                />
-              }
-            >
-              비밀번호 찾기
-            </TooltipTrigger>
-            <TooltipContent sideOffset={12}>
-              준비 중인 기능이에요.
-            </TooltipContent>
-          </Tooltip>
+          <Link
+            href="/reset-password"
+            className="flex-1 text-center text-c1 text-text-sub"
+          >
+            비밀번호 찾기
+          </Link>
         </div>
       </div>
     </form>

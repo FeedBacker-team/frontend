@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -18,6 +18,12 @@ import {
 import { establishAuthSession } from '@/lib/auth/session';
 import { signupSchema, type SignupFormValues } from '@/lib/schemas/auth';
 import { cn } from '@/lib/utils';
+
+const INPUT_CLASS =
+  'h-10 rounded-md bg-bg-default px-4 text-sm leading-[1.45] tracking-[-0.025em] placeholder:text-text-disabled md:text-sm';
+const LABEL_CLASS = 'flex min-h-6 items-center gap-1 text-h5 text-text-default';
+const VERIFICATION_BUTTON_CLASS =
+  'w-[75px] shrink-0 rounded-lg border-border-disabled px-0 font-medium disabled:bg-bg-deep disabled:[color:var(--color-text-disabled)]';
 
 function PasswordVisibilityButton({
   visible,
@@ -54,12 +60,7 @@ function FieldError({ id, message }: { id: string; message: string }) {
     >
       <span
         aria-hidden
-        className="block size-5 shrink-0 bg-system-alert mask-(--field-error-icon) mask-center mask-contain mask-no-repeat"
-        style={
-          {
-            '--field-error-icon': 'url(/icons/alert-circle.svg)',
-          } as CSSProperties
-        }
+        className="block size-4 shrink-0 bg-system-alert mask-[url(/icons/alert-circle.svg)] mask-center mask-contain mask-no-repeat"
       />
       {message}
     </p>
@@ -71,12 +72,7 @@ function FieldSuccess({ id, message }: { id: string; message: string }) {
     <p id={id} className="flex items-center gap-1 text-c2 text-system-success">
       <span
         aria-hidden
-        className="block size-5 shrink-0 bg-system-success mask-(--field-success-icon) mask-center mask-contain mask-no-repeat"
-        style={
-          {
-            '--field-success-icon': 'url(/icons/check.svg)',
-          } as CSSProperties
-        }
+        className="block size-4 shrink-0 bg-system-success mask-[url(/icons/check.svg)] mask-center mask-contain mask-no-repeat"
       />
       {message}
     </p>
@@ -96,7 +92,7 @@ function formatCountdown(totalSeconds: number) {
 
 function VerificationTimer({ remainingSeconds }: { remainingSeconds: number }) {
   return (
-    <span aria-hidden className="text-h4 text-rust-600 tabular-nums">
+    <span aria-hidden className="text-c1 text-rust-600 tabular-nums">
       {formatCountdown(remainingSeconds)}
     </span>
   );
@@ -124,6 +120,7 @@ function SignupForm() {
     formState: { errors },
   } = useForm<SignupFormValues>({
     resolver: zodResolver(signupSchema),
+    defaultValues: { verificationCode: '' },
   });
 
   useEffect(() => {
@@ -272,19 +269,20 @@ function SignupForm() {
     <form
       noValidate
       onSubmit={handleSubmit(onSubmit)}
-      className="flex flex-col gap-6"
+      className="flex flex-col gap-8"
     >
-      <h1 className="text-h1 text-text-default">회원가입</h1>
-
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-7">
+        <h1 className="self-center text-center text-h3 text-text-default">
+          회원가입
+        </h1>
         <div className="flex flex-col gap-2">
           <div className="flex flex-col gap-2">
             <label
               htmlFor="signup-email"
-              className="flex items-center gap-1 text-h4 text-text-default"
+              className={LABEL_CLASS}
             >
               이메일
-              <p className="text-h4 text-system-error text-system-alert">*</p>
+              <span aria-hidden className="text-h4 text-system-alert">*</span>
             </label>
             <div className="flex gap-2">
               <div className="min-w-0 flex-1">
@@ -294,14 +292,15 @@ function SignupForm() {
                   autoComplete="email"
                   placeholder="example@email.com"
                   readOnly={emailVerified}
+                  aria-required
                   aria-invalid={!!errors.email}
                   aria-describedby={
                     errors.email ? 'signup-email-error' : undefined
                   }
                   state={emailState}
                   className={cn(
-                    'h-12 px-4',
-                    emailState === 'default' && 'border-border-default'
+                    INPUT_CLASS,
+                    emailState !== 'error' && 'border-border-default'
                   )}
                   {...register('email', {
                     onChange: () => {
@@ -317,8 +316,8 @@ function SignupForm() {
               <Button
                 type="button"
                 variant="outline"
-                size="large"
-                className="h-12 w-21.5 shrink-0 px-5"
+                size="medium"
+                className={VERIFICATION_BUTTON_CLASS}
                 disabled={
                   emailVerified || isSendingCode || isVerifyingCode
                 }
@@ -343,7 +342,9 @@ function SignupForm() {
                   type="text"
                   inputMode="numeric"
                   autoComplete="one-time-code"
-                  placeholder="인증번호를 입력해 주세요"
+                  placeholder="인증번호 6자리를 입력하세요"
+                  aria-label="인증번호"
+                  aria-required
                   readOnly={emailVerified || remainingSeconds === 0}
                   aria-invalid={!!errors.verificationCode}
                   aria-describedby={
@@ -355,8 +356,8 @@ function SignupForm() {
                   }
                   state={verificationState}
                   className={cn(
-                    'h-12 px-4',
-                    verificationState === 'default' && 'border-border-default',
+                    INPUT_CLASS,
+                    verificationState !== 'error' && 'border-border-default',
                     showVerificationTimer && 'pr-16'
                   )}
                   icon={
@@ -372,8 +373,8 @@ function SignupForm() {
               <Button
                 type="button"
                 variant="outline"
-                size="large"
-                className="h-12 w-21.5 shrink-0 px-5"
+                size="medium"
+                className={VERIFICATION_BUTTON_CLASS}
                 disabled={
                   !canVerifyCode || isVerifyingCode || isSendingCode
                 }
@@ -402,16 +403,17 @@ function SignupForm() {
         <div className="flex flex-col gap-2">
           <label
             htmlFor="signup-password"
-            className="flex items-center gap-1 text-h4 text-text-default"
+            className={LABEL_CLASS}
           >
             비밀번호
-            <p className="text-h4 text-system-error text-system-alert">*</p>
+            <span aria-hidden className="text-h4 text-system-alert">*</span>
           </label>
           <Input
             id="signup-password"
             type={showPassword ? 'text' : 'password'}
             autoComplete="new-password"
             placeholder="비밀번호를 입력해 주세요"
+            aria-required
             aria-invalid={!!errors.password}
             aria-describedby={
               errors.password
@@ -419,7 +421,11 @@ function SignupForm() {
                 : 'signup-password-hint'
             }
             state={errors.password ? 'error' : 'default'}
-            className={cn('px-4', !errors.password && 'border-border-default')}
+            className={cn(
+              INPUT_CLASS,
+              'pr-10',
+              !errors.password && 'border-border-default'
+            )}
             icon={
               <PasswordVisibilityButton
                 visible={showPassword}
@@ -429,7 +435,7 @@ function SignupForm() {
             {...register('password')}
           />
           <p id="signup-password-hint" className="text-c2 text-text-info">
-            영문, 숫자, 특수문자를 조합한 8자 이상
+            영문, 숫자, 특수문자를 모두 포함하여 8자 이상
           </p>
           {errors.password?.message ? (
             <FieldError
@@ -442,16 +448,17 @@ function SignupForm() {
         <div className="flex flex-col gap-2">
           <label
             htmlFor="signup-password-confirm"
-            className="flex items-center gap-1 text-h4 text-text-default"
+            className={LABEL_CLASS}
           >
             비밀번호 확인
-            <p className="text-h4 text-system-error text-system-alert">*</p>
+            <span aria-hidden className="text-h4 text-system-alert">*</span>
           </label>
           <Input
             id="signup-password-confirm"
             type={showPasswordConfirm ? 'text' : 'password'}
             autoComplete="new-password"
             placeholder="비밀번호를 한 번 더 입력해 주세요"
+            aria-required
             aria-invalid={!!errors.passwordConfirm}
             aria-describedby={
               errors.passwordConfirm
@@ -460,7 +467,8 @@ function SignupForm() {
             }
             state={errors.passwordConfirm ? 'error' : 'default'}
             className={cn(
-              'px-4',
+              INPUT_CLASS,
+              'pr-10',
               !errors.passwordConfirm && 'border-border-default'
             )}
             icon={
@@ -480,18 +488,18 @@ function SignupForm() {
         </div>
       </div>
 
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-3">
         <Button
           type="submit"
           variant="secondary"
-          size="large"
-          className="w-full"
+          size="medium"
+          className="w-full rounded-lg font-medium"
           disabled={isSigningUp}
         >
           계정 만들기
         </Button>
-        <p className="text-center text-c1 text-text-sub">
-          이미 계정이 있으신가요?{' '}
+        <p className="flex min-h-9 flex-wrap items-center justify-center gap-x-2 text-center text-c1 text-text-sub">
+          <span>이미 계정이 있으신가요?</span>
           <Link href="/login" className="underline">
             로그인하기
           </Link>
