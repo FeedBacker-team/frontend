@@ -59,10 +59,10 @@ function ProfileCompleteForm({ returnTo = '/' }: ProfileCompleteFormProps) {
   return (
     <AuthLayout size="signup" showLogo={false}>
       <div className="flex flex-col gap-8">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-h1 text-text-default">프로필 완성하기</h1>
-          <p className="text-b2 text-text-sub">
-            프로젝트 참여를 위해 간단히 나를 소개해 주세요.
+        <div className="flex flex-col items-center gap-1 text-center">
+          <h1 className="text-h3 text-text-default">프로필 완성하기</h1>
+          <p className="text-b3 text-text-sub">
+            QA 참여와 소통을 위해 간단히 나를 소개해 주세요.
           </p>
         </div>
         <ProfileForm
