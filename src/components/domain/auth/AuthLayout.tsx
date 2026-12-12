@@ -10,6 +10,7 @@ type AuthLayoutProps = {
   children?: ReactNode;
   size?: AuthLayoutSize;
   showLogo?: boolean;
+  closeHref?: string;
 };
 
 const CARD_MAX_WIDTH: Record<AuthLayoutSize, string> = {
@@ -21,6 +22,7 @@ function AuthLayout({
   children,
   size = 'login',
   showLogo = true,
+  closeHref = '/',
 }: AuthLayoutProps) {
   return (
     <div className="flex min-h-dvh items-center justify-center bg-bg-deep px-4 py-10">
@@ -31,7 +33,7 @@ function AuthLayout({
         )}
       >
         <Link
-          href="/"
+          href={closeHref}
           aria-label="닫기"
           className="absolute top-5 right-5 flex size-7 icon-icon-default items-center justify-center"
         >

@@ -30,5 +30,5 @@ const signupSchema = z
 type LoginFormValues = z.infer<typeof loginSchema>;
 type SignupFormValues = z.infer<typeof signupSchema>;
 
-export { loginSchema, signupSchema };
+export { emailSchema, loginSchema, signupSchema };
 export type { LoginFormValues, SignupFormValues };
