@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
-type AuthLayoutSize = 'login' | 'signup';
+type AuthLayoutSize = 'login' | 'signup' | 'email-signup';
 
 type AuthLayoutProps = {
   children?: ReactNode;
@@ -16,6 +16,7 @@ type AuthLayoutProps = {
 const CARD_MAX_WIDTH: Record<AuthLayoutSize, string> = {
   login: 'max-w-115',
   signup: 'max-w-150',
+  'email-signup': 'max-w-130 shadow-[0_1px_1px_rgba(0,0,0,0.06)]',
 };
 
 function AuthLayout({
@@ -35,7 +36,10 @@ function AuthLayout({
         <Link
           href={closeHref}
           aria-label="닫기"
-          className="absolute top-5 right-5 flex size-7 icon-icon-default items-center justify-center"
+          className={cn(
+            'absolute right-5 flex size-7 icon-icon-default items-center justify-center',
+            size === 'email-signup' ? 'top-6' : 'top-5'
+          )}
         >
           <Image
             src="/icons/x.svg"

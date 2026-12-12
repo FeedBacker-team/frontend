@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function SignupPage() {
   return (
-    <AuthLayout size="signup">
+    <AuthLayout size="email-signup" showLogo={false}>
       <SignupForm />
     </AuthLayout>
   );
