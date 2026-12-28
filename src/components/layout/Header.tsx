@@ -108,7 +108,7 @@ function Header() {
 
   return (
     <header className="sticky top-0 z-40 h-16.25 w-full min-w-app-canvas border-b border-gray-300 bg-white">
-      <div className="mx-auto flex h-16 w-app-canvas items-center justify-between px-10">
+      <div className="mx-auto flex h-16 w-app-canvas items-center justify-between px-21">
         <Link
           href="/"
           aria-label="Feedbacker 홈"

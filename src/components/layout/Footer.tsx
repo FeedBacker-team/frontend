@@ -86,7 +86,7 @@ function FooterSocialItem({ item }: { item: SocialItem }) {
 function Footer() {
   return (
     <footer className="w-full border-t border-border-default bg-bg-deep">
-      <div className="mx-auto flex w-full flex-col gap-10 px-6 py-10 md:w-app-canvas md:gap-6 md:px-10">
+      <div className="mx-auto flex w-full flex-col gap-10 px-6 py-10 md:w-app-canvas md:gap-6 md:px-21">
         <div className="flex items-center justify-between">
           <Link href="/" className="relative h-5.5 w-40 shrink-0">
             <Image

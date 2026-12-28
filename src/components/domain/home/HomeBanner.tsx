@@ -65,7 +65,7 @@ function HomeBanner() {
     <section
       aria-roledescription="carousel"
       aria-label="홈 배너"
-      className="relative h-69 w-full overflow-hidden rounded-2xl"
+      className="relative h-[300px] w-full overflow-hidden rounded-xl"
     >
       <div ref={emblaRef} className="h-full overflow-hidden">
         <div className="flex h-full">
@@ -74,9 +74,9 @@ function HomeBanner() {
               key={banner.id}
               role="group"
               aria-roledescription="slide"
-              className="flex h-69 min-w-0 shrink-0 grow-0 basis-[calc(100%+24px)]"
+              className="flex h-full min-w-0 shrink-0 grow-0 basis-[calc(100%+24px)]"
             >
-              <div className="relative min-h-full min-w-0 flex-1 overflow-hidden rounded-2xl">
+              <div className="relative min-h-full min-w-0 flex-1 overflow-hidden rounded-xl">
                 <Image
                   src={banner.src}
                   alt={banner.alt}
@@ -84,7 +84,7 @@ function HomeBanner() {
                   preload={slideIndex === 0}
                   unoptimized
                   className="object-cover"
-                  sizes="(min-width: 640px) 1100px, 100vw"
+                  sizes="940px"
                   draggable={false}
                 />
               </div>
@@ -94,7 +94,7 @@ function HomeBanner() {
         </div>
       </div>
 
-      <div className="absolute right-6 bottom-4 z-10 flex gap-1.5">
+      <div className="absolute right-10 bottom-8 z-10 flex gap-1.5">
         {BANNERS.map((banner, slideIndex) => {
           const isActive = slideIndex === index;
 
@@ -107,7 +107,7 @@ function HomeBanner() {
               onClick={() => emblaApi?.scrollTo(slideIndex)}
               className={cn(
                 'size-1.5 rounded-full transition-colors',
-                isActive ? 'bg-gray-700' : 'bg-gray-400'
+                isActive ? 'bg-gray-600' : 'bg-gray-600/30'
               )}
             />
           );
