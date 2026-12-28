@@ -14,7 +14,6 @@ import type {
   ObjectionReasonValue,
   ObjectType,
   QaFeedbackQuestion,
-  TreeStageInfo,
   WithdrawReasonValue,
 } from '@/types/mypage';
 
@@ -464,45 +463,6 @@ function getMyQaParticipationDetailById(
   return MOCK_MY_QA_PARTICIPATION_DETAILS.find((detail) => detail.id === id);
 }
 
-const TREE_STAGES: TreeStageInfo[] = [
-  {
-    stage: 1,
-    stageLabel: '마른 나무',
-    treeImageSrc: '/images/1st_tree.svg',
-    humidityRangeLabel: '20% 미만',
-    minHumidity: 0,
-  },
-  {
-    stage: 2,
-    stageLabel: '보통 나무',
-    treeImageSrc: '/images/2nd_tree.svg',
-    humidityRangeLabel: '20 ~ 44%',
-    minHumidity: 20,
-  },
-  {
-    stage: 3,
-    stageLabel: '도토리 나무',
-    treeImageSrc: '/images/3rd_tree.svg',
-    humidityRangeLabel: '45 ~ 59%',
-    minHumidity: 45,
-  },
-  {
-    stage: 4,
-    stageLabel: '풍성한 도토리 나무',
-    treeImageSrc: '/images/4th_tree.svg',
-    humidityRangeLabel: '60% 이상',
-    minHumidity: 60,
-  },
-];
-
-function getTreeStageByHumidity(humidity: number): TreeStageInfo {
-  return (
-    [...TREE_STAGES]
-      .reverse()
-      .find((treeStage) => humidity >= treeStage.minHumidity) ?? TREE_STAGES[0]
-  );
-}
-
 const WITHDRAW_NOTICES: string[] = [
   '계정 정보, QA 참여 기록, 도토리 및 습도가 모두 삭제되며 복구할 수 없습니다.',
   '작성하신 피드백 및 게시글은 탈퇴 후에도 삭제되지 않습니다.',
@@ -554,7 +514,6 @@ export {
   FEEDBACK_REJECT_REASONS,
   getMyQaFeedbackReviewDetailById,
   getMyQaParticipationDetailById,
-  getTreeStageByHumidity,
   isMyPageTab,
   isMyQaFeedbackReviewFilter,
   MOCK_MY_QA_PARTICIPATIONS,
@@ -570,7 +529,6 @@ export {
   OBJECTION_REASONS,
   QA_URGENT_DAYS_LEFT_THRESHOLD,
   REVIEW_FILTER_QUERY_KEY,
-  TREE_STAGES,
   WITHDRAW_NOTICES,
   WITHDRAW_REASONS,
 };

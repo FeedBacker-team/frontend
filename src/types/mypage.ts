@@ -249,15 +249,6 @@ type FeedbackRejectReasonValue =
 
 type MyPageTab = 'PROJECT' | 'QA_RECRUIT' | 'QA_PARTICIPATION';
 
-type TreeStageInfo = {
-  stage: number;
-  stageLabel: string;
-  treeImageSrc: string;
-  humidityRangeLabel: string;
-  /** 이 습도(%) 이상이면 해당 단계 */
-  minHumidity: number;
-};
-
 export type {
   AcornTransactionItem,
   FeedbackRejectReasonValue,
@@ -289,6 +280,5 @@ export type {
   QaResultQuestion,
   QaResultSingleChoiceQuestion,
   QaResultTextQuestion,
-  TreeStageInfo,
   WithdrawReasonValue,
 };

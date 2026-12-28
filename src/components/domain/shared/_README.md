@@ -250,3 +250,18 @@ import { BrowseCardSkeleton } from '@/components/domain/shared/BrowseCardSkeleto
   applyLabel="프로젝트 보기"
 />
 ```
+
+---
+
+## GrowthInfoDialog
+
+홈 성장 카드와 마이페이지 성장 요약에서 사용하는 나무 단계·습도 안내 모달입니다. `constants/growth.ts`의 나무 네 단계와 습도 범위를 보여줍니다. 사용자별 프로필 조회와 모달 열림 상태는 각 호출부가 관리합니다.
+
+제목은 H3(18px)를 사용합니다. `DialogTitle`에서 클래스 병합 시 타이포그래피가 제거되지 않도록 제목 색상은 CSS 색상 속성으로 지정합니다.
+
+- `open` (`boolean`): 모달 열림 여부
+- `onOpenChange` (`(open: boolean) => void`): 열림 상태 변경 콜백
+
+```tsx
+<GrowthInfoDialog open={isInfoOpen} onOpenChange={setIsInfoOpen} />
+```
