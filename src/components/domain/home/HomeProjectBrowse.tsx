@@ -22,6 +22,8 @@ import { useTags } from '@/hooks/useTags';
 import { groupFilterTags } from '@/lib/project/groupFilterTags';
 import type { ProjectListResponse } from '@/types/project';
 
+const MAX_FILTER_TAGS = 5;
+
 type HomeProjectBrowseProps = {
   initialProjects?: ProjectListResponse;
 };
@@ -56,7 +58,10 @@ function HomeProjectBrowse({ initialProjects }: HomeProjectBrowseProps = {}) {
     search: handleSearch,
     resetTags: handleResetTags,
     setSort: handleSortChange,
-  } = useBrowseQuery(PROJECT_SORT_OPTIONS, 'LATEST', { isTag: isTagCode });
+  } = useBrowseQuery(PROJECT_SORT_OPTIONS, 'LATEST', {
+    isTag: isTagCode,
+    maxTags: MAX_FILTER_TAGS,
+  });
 
   // 서버에서 미리 받아온 데이터는 기본 화면(검색어·태그 없는 1페이지)일 때만 재사용한다.
   // 그 외에는 필터와 맞지 않는 데이터를 잘못 보여줄 수 있어 넘기지 않는다.
@@ -192,6 +197,7 @@ function HomeProjectBrowse({ initialProjects }: HomeProjectBrowseProps = {}) {
                 selected={selectedTags}
                 onApply={setTags}
                 applyLabel="프로젝트 보기"
+                maxSelected={MAX_FILTER_TAGS}
                 isLoading={tagsQuery.isPending}
                 isError={tagsQuery.isLoadingError}
                 onRetry={() => void tagsQuery.refetch()}

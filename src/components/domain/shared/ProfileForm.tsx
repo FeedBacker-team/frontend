@@ -21,13 +21,15 @@ import {
   useCheckNickname,
   useUpdateProfile,
 } from '@/hooks/useProfile';
-import { useTags } from '@/hooks/useTags';
+import { useServiceFieldTags } from '@/hooks/useTags';
 import { extractImagePathFromUrl } from '@/lib/image';
 import {
   profileCompleteSchema,
   type ProfileCompleteFormValues,
 } from '@/lib/schemas/profile';
 import { cn } from '@/lib/utils';
+
+const MAX_PROFILE_INTERESTS = 5;
 
 function RequiredMark() {
   return (
@@ -114,7 +116,7 @@ function ProfileForm({
     isError: isTagsError,
     isFetching: isTagsFetching,
     refetch: refetchTags,
-  } = useTags();
+  } = useServiceFieldTags();
   const [nicknameVerified, setNicknameVerified] = useState(
     !!defaultValues?.nickname
   );
@@ -156,6 +158,14 @@ function ProfileForm({
   const role = useWatch({ control, name: 'role' });
   const interests = useWatch({ control, name: 'interests' });
 
+  function getServiceFieldInterests(values: readonly string[]) {
+    return [...new Set(values)].filter((value) =>
+      interestTags.some((tag) => tag.code === value)
+    );
+  }
+
+  const selectedInterestCount = getServiceFieldInterests(interests).length;
+  const isOverInterestLimit = selectedInterestCount > MAX_PROFILE_INTERESTS;
   const avatarSrc = previewUrl ?? defaultImageUrl;
 
   const handleSelectRole = (value: ProfileCompleteFormValues['role']) => {
@@ -164,6 +174,13 @@ function ProfileForm({
 
   const handleToggleInterest = (value: string) => {
     const current = getValues('interests');
+    if (
+      !current.includes(value) &&
+      getServiceFieldInterests(current).length >= MAX_PROFILE_INTERESTS
+    ) {
+      return;
+    }
+
     const next = current.includes(value)
       ? current.filter((item) => item !== value)
       : [...current, value];
@@ -199,6 +216,9 @@ function ProfileForm({
   };
 
   const onSubmit = async (values: ProfileCompleteFormValues) => {
+    const selectedInterests = getServiceFieldInterests(values.interests);
+    if (selectedInterests.length > MAX_PROFILE_INTERESTS) return;
+
     if (!nicknameVerified) {
       setError('nickname', { message: '닉네임 중복 확인을 해주세요' });
       return;
@@ -233,9 +253,7 @@ function ProfileForm({
         nickname: values.nickname,
         role: values.role,
         intro_link: values.intro_link || undefined,
-        interests: values.interests.filter((interest) =>
-          interestTags.some((tag) => tag.code === interest)
-        ),
+        interests: selectedInterests,
         profile_image_path: profileImagePath,
       },
       {
@@ -457,8 +475,16 @@ function ProfileForm({
 
         <div className="flex flex-col gap-2">
           <p className="text-h4 text-text-default">
-            나의 관심 분야 <span className="text-text-info">(선택)</span>
+            나의 관심 분야{' '}
+            <span className="text-text-info">
+              (선택, 최대 {MAX_PROFILE_INTERESTS}개)
+            </span>
           </p>
+          {isOverInterestLimit && (
+            <p role="alert" className="text-c1 text-system-alert">
+              관심 분야를 {MAX_PROFILE_INTERESTS}개 이하로 줄여 주세요.
+            </p>
+          )}
           {isTagsPending ? (
             <p role="status" className="text-c1 text-text-sub">
               관심 분야를 불러오는 중이에요.
@@ -478,21 +504,32 @@ function ProfileForm({
                 다시 시도
               </Button>
             </div>
+          ) : interestTags.length === 0 ? (
+            <p className="text-c1 text-text-sub">
+              선택할 수 있는 서비스 분야가 없어요.
+            </p>
           ) : (
             <div
               role="group"
               aria-label="나의 관심 분야"
               className="flex flex-wrap gap-2"
             >
-              {interestTags.map((tag) => (
-                <Tag
-                  key={tag.code}
-                  value={tag.code}
-                  label={tag.displayName}
-                  selected={interests?.includes(tag.code) ?? false}
-                  onClick={handleToggleInterest}
-                />
-              ))}
+              {interestTags.map((tag) => {
+                const selected = interests.includes(tag.code);
+
+                return (
+                  <Tag
+                    key={tag.code}
+                    value={tag.code}
+                    label={tag.displayName}
+                    selected={selected}
+                    disabled={
+                      !selected && selectedInterestCount >= MAX_PROFILE_INTERESTS
+                    }
+                    onClick={handleToggleInterest}
+                  />
+                );
+              })}
             </div>
           )}
         </div>
@@ -503,7 +540,7 @@ function ProfileForm({
         variant="secondary"
         size="large"
         className="w-full rounded-xl"
-        disabled={isSubmitPending}
+        disabled={isSubmitPending || isOverInterestLimit}
       >
         {submitLabel}
       </Button>

@@ -4,6 +4,12 @@
 
 > `domain/shared`의 컴포넌트를 추가·수정·이동·삭제할 때는 이 문서도 같은 작업에서 갱신합니다.
 
+## ProfileForm
+
+프로필 완성과 마이페이지 프로필 수정에 사용하는 공용 폼입니다. `useServiceFieldTags`에서 받은 `SERVICE_FIELD` 태그만 관심 분야에 표시하고, 해당 목록에 속한 선택값만 저장 요청에 포함합니다.
+
+관심 분야는 최대 5개까지 선택할 수 있습니다. 기존 프로필에 서비스 분야가 5개 넘게 저장되어 있으면 5개 이하로 줄인 뒤 저장할 수 있습니다.
+
 ## LoginRequiredDialog
 
 로그인이 필요한 작업에 접근했을 때 사용하는 안내 모달입니다. v2 기준 너비 344px, H3 제목과 B3 설명, 높이 48px 버튼을 사용합니다. `둘러보기`는 모달을 닫고, `로그인하기`는 닫은 뒤 `/login`으로 이동합니다.
@@ -260,7 +266,7 @@ import { BrowseCardSkeleton } from '@/components/domain/shared/BrowseCardSkeleto
 - `selected`: 현재 적용된 태그 코드 배열
 - `onApply`: 적용 가능한 임시 선택값을 전달받는 함수
 - `applyLabel`: 적용 버튼 문구
-- `maxSelected`: 선택 개수 제한. 생략하면 제한 없음
+- `maxSelected`: 전체 그룹을 합친 선택 개수 제한. 홈 프로젝트 필터는 5개로 제한하며, 생략하면 제한 없음
 - `isLoading`, `isError`: 태그 목록 상태. 둘 다 기본값은 `false`
 - `onRetry`: 오류 화면의 재시도 콜백
 
@@ -271,6 +277,7 @@ import { BrowseCardSkeleton } from '@/components/domain/shared/BrowseCardSkeleto
   selected={selectedTags}
   onApply={setTags}
   applyLabel="프로젝트 보기"
+  maxSelected={5}
 />
 ```
 
