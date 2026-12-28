@@ -6,6 +6,7 @@ import { HomeBanner } from '@/components/domain/home/HomeBanner';
 import { HomeProjectBrowse } from '@/components/domain/home/HomeProjectBrowse';
 import { HomeRankedProjects } from '@/components/domain/home/HomeRankedProjects';
 import { HomeAccountCard } from '@/components/domain/home/sidebar/HomeAccountCard';
+import { HomeSocialLinks } from '@/components/domain/home/sidebar/HomeSocialLinks';
 import { TagUpdateNoticeDialog } from '@/components/domain/home/TagUpdateNoticeDialog';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from '@/constants/metadata';
@@ -104,6 +105,7 @@ export default async function Home() {
             initialPopular={popular}
             initialWebTrend={webTrend}
           />
+          <HomeSocialLinks />
         </aside>
       </div>
       <ScrollToTopButton className="fixed right-10 bottom-30 z-50" />

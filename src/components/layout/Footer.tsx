@@ -1,6 +1,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
+import { SOCIAL_ITEMS } from '@/constants/socialLinks';
+
 const CONTACT_ITEMS = [
   // {
   //   label: '대표 전화',
@@ -28,30 +30,6 @@ const LINK_ITEMS = [
   {
     href: '/faq',
     label: 'FAQ',
-  },
-] as const;
-
-const SOCIAL_ITEMS = [
-  {
-    href: 'https://www.instagram.com/feedbacker.team/',
-    label: 'Feedbacker Instagram',
-    icon: '/icons/Instagram.svg',
-    width: 20,
-    height: 20,
-  },
-  {
-    href: 'https://www.threads.com/@feedbacker.team',
-    label: 'Feedbacker Threads',
-    icon: '/icons/threads.svg',
-    width: 18,
-    height: 20,
-  },
-  {
-    href: 'https://blog.naver.com/feedbacker_team',
-    label: 'Feedbacker Naver Blog',
-    icon: '/icons/naverblog.svg',
-    width: 22,
-    height: 21,
   },
 ] as const;
 

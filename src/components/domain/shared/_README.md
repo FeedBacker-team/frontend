@@ -47,9 +47,9 @@
 
 ## RankedList
 
-제목과 흰색 카드 안에 썸네일·제목·보조 콘텐츠 행을 표시합니다. 홈 프로젝트 랭킹과 QA 도토리 랭킹에서 사용합니다.
+홈 프로젝트 랭킹과 QA 도토리 랭킹에서 사용하는 공용 목록입니다. 기본 목록과 로딩 스켈레톤은 카드 배경 없이 표시하며, 섹션 제목과 목록 사이 간격은 24px, 행 사이 간격은 20px입니다. 빈 상태에는 최소 높이 290px의 안내 카드와 40px 주황색 타일 안의 24px 아이콘을 표시합니다. 오류는 별도 안내 패널로 표시합니다.
 
-데이터 호출과 정렬은 사용하는 도메인 컴포넌트가 담당합니다. `thumbnailUrl`이 없으면 52px 회색 플레이스홀더를 표시하며, `isPinned`가 `true`이면 제목 앞에 고정 아이콘을 표시합니다.
+데이터 호출과 정렬은 사용하는 도메인 컴포넌트가 담당합니다. 썸네일과 플레이스홀더는 40 × 40px이며, `isPinned`가 `true`이면 제목 앞에 고정 아이콘을 표시합니다. `href`가 있으면 해당 행이 상세 링크가 됩니다.
 
 ### Props
 
@@ -62,7 +62,7 @@
 | `skeletonCount` | `number` | `5` | 로딩 중 표시할 행 수 |
 | `emptyIconSrc` | `string` | `/icons/flag.svg` | 데이터가 없을 때 표시할 아이콘 경로 |
 | `emptyTitle` | `string` | — | 데이터가 없을 때 표시할 제목 |
-| `emptyDescription` | `string` | — | 데이터가 없을 때 표시할 설명 |
+| `emptyDescription` | `string` | — | 데이터가 없을 때 표시할 설명. 줄바꿈 유지 |
 | `errorMessage` | `string` | `프로젝트를 불러오지 못했어요` | 오류 상태 문구 |
 | `className` | `string` | — | 섹션 추가 클래스 |
 
@@ -71,6 +71,7 @@
 | field | type | 설명 |
 | --- | --- | --- |
 | `id` | `string` | React key |
+| `href` | `string` | 선택적 상세 링크 |
 | `title` | `string` | 행 제목 |
 | `description` | `ReactNode` | 설명 문자열 또는 아이콘을 포함한 보조 콘텐츠 |
 | `thumbnailUrl` | `string` | 선택적 썸네일 URL |

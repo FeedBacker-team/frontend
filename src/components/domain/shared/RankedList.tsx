@@ -1,11 +1,11 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 
 import { cn } from '@/lib/utils';
 
 const THUMB_CLASS =
-  'relative size-13 shrink-0 overflow-hidden rounded-lg bg-[#D9D9D9]';
+  'relative size-10 shrink-0 overflow-hidden rounded bg-gray-300';
 
 type RankedListItem = {
   id: string;
@@ -31,11 +31,11 @@ type RankedListProps = {
 
 function RankedListRowSkeleton() {
   return (
-    <li className="flex animate-pulse items-center gap-3">
+    <li aria-hidden className="flex min-h-10.5 items-center gap-3 motion-safe:animate-pulse">
       <div className={THUMB_CLASS} />
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <div className="h-4 w-24 rounded-md bg-bg-deep" />
-        <div className="h-3.5 w-full rounded-md bg-bg-deep" />
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="h-5 w-30 max-w-full rounded bg-bg-deep" />
+        <div className="h-4.25 w-full rounded bg-bg-deep" />
       </div>
     </li>
   );
@@ -53,21 +53,18 @@ function RankedListEmpty({
   description,
 }: RankedListEmptyProps) {
   return (
-    <li className="flex flex-col items-center justify-center text-center">
-      <span className="flex size-12 items-center justify-center rounded-lg bg-bg-default shadow-[0_4px_12px_rgba(17,17,17,0.14)]">
-        <Image
-          src={iconSrc}
-          alt=""
+    <li className="flex min-h-[290px] flex-col items-center justify-center gap-[22px] rounded-lg bg-bg-default px-7 pt-12 pb-8 text-center shadow-[0_1px_1px_#0000000f]">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded bg-rust-50">
+        <span
           aria-hidden
-          width={32}
-          height={32}
-          unoptimized
+          className="size-6 bg-rust-600 mask-(--ranked-empty-icon) mask-center mask-contain mask-no-repeat"
+          style={{ '--ranked-empty-icon': `url("${iconSrc}")` } as CSSProperties}
         />
       </span>
-      <div className="mt-5 flex flex-col gap-1">
+      <div className="flex flex-col gap-1">
         <p className="text-h4 text-text-sub">{title}</p>
         {description ? (
-          <p className="text-b3 text-text-info">{description}</p>
+          <p className="text-b3 whitespace-pre-line text-text-info">{description}</p>
         ) : null}
       </div>
     </li>
@@ -86,8 +83,6 @@ function RankedList({
   errorMessage = '프로젝트를 불러오지 못했어요',
   className,
 }: RankedListProps) {
-  const showEmptyState =
-    !isLoading && !isError && items.length === 0 && Boolean(emptyTitle);
   const renderItemContent = (item: RankedListItem) => (
     <>
       <div className={THUMB_CLASS}>
@@ -98,11 +93,11 @@ function RankedList({
             fill
             unoptimized
             className="object-cover"
-            sizes="52px"
+            sizes="40px"
           />
         ) : null}
       </div>
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex min-w-0 items-center gap-1">
           {item.isPinned ? (
             <span
@@ -111,10 +106,10 @@ function RankedList({
               className="size-5 shrink-0 bg-yellow-400 mask-[url(/icons/pin.svg)] mask-center mask-contain mask-no-repeat"
             />
           ) : null}
-          <p className="text-h4 truncate text-text-default">{item.title}</p>
+          <p className="text-h5 truncate text-text-sub">{item.title}</p>
         </div>
         {item.description ? (
-          <div className="text-b3 truncate text-text-sub">
+          <div className="text-b4 truncate text-text-info">
             {item.description}
           </div>
         ) : null}
@@ -147,12 +142,12 @@ function RankedList({
         {item.href ? (
           <Link
             href={item.href}
-            className="flex items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex min-h-10.5 items-center gap-3 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {renderItemContent(item)}
           </Link>
         ) : (
-          <div className="flex items-center gap-3">
+          <div className="flex min-h-10.5 items-center gap-3">
             {renderItemContent(item)}
           </div>
         )}
@@ -161,14 +156,15 @@ function RankedList({
   }
 
   return (
-    <section className={cn('flex w-full flex-col gap-3', className)}>
+    <section className={cn('flex w-full flex-col gap-6', className)}>
       <h2 className="text-h4 text-text-default">{title}</h2>
       <ul
         aria-busy={isLoading}
         aria-live="polite"
         className={cn(
-          'flex flex-col gap-4 rounded-2xl bg-bg-default p-5',
-          (showEmptyState || isError) && 'min-h-92 justify-center'
+          'flex flex-col gap-5',
+          !isLoading && isError &&
+            'min-h-92 justify-center rounded-2xl bg-bg-default p-5'
         )}
       >
         {content}
