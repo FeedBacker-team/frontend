@@ -1,21 +1,21 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { Button } from '@/components/common/Button';
+import { Input } from '@/components/common/Input';
 import { toast } from '@/components/common/Sonner';
 import { useActionGuard } from '@/components/domain/auth/ActionGuardProvider';
 import { ProjectBrowseCard } from '@/components/domain/home/ProjectBrowseCard';
-import { BrowseCardSkeleton } from '@/components/domain/shared/BrowseCardSkeleton';
+import { ProjectBrowseCardSkeleton } from '@/components/domain/home/ProjectBrowseCardSkeleton';
 import { BrowseSection } from '@/components/domain/shared/BrowseSection';
 import {
   BROWSE_PROJECT_PAGE_SIZE,
   PROJECT_SORT_OPTIONS,
   PROJECT_TAG_LABEL,
-  PROJECT_TAGS,
 } from '@/constants/project';
-import { useProjects } from '@/hooks/useProjects';
+import { useInfiniteProjects } from '@/hooks/useProjects';
 import { useBrowseQuery } from '@/hooks/useBrowseQuery';
 import type { ProjectListResponse } from '@/types/project';
 
@@ -32,10 +32,7 @@ function HomeProjectBrowse({ initialProjects }: HomeProjectBrowseProps = {}) {
     keyword,
     selectedTags,
     sort,
-    page,
-    setPage,
     search: handleSearch,
-    toggleTag: handleToggleTag,
     resetTags: handleResetTags,
     setSort: handleSortChange,
   } = useBrowseQuery(PROJECT_SORT_OPTIONS, 'LATEST');
@@ -43,31 +40,67 @@ function HomeProjectBrowse({ initialProjects }: HomeProjectBrowseProps = {}) {
   // 서버에서 미리 받아온 데이터는 기본 화면(검색어·태그 없는 1페이지)일 때만 재사용한다.
   // 그 외에는 필터와 맞지 않는 데이터를 잘못 보여줄 수 있어 넘기지 않는다.
   const isDefaultView =
-    !keyword && selectedTags.length === 0 && page === 1 && sort === 'LATEST';
+    !keyword && selectedTags.length === 0 && sort === 'LATEST';
 
-  const { data, isPending, isError } = useProjects(
+  const {
+    data,
+    isPending,
+    isLoadingError,
+    hasNextPage,
+    fetchNextPage,
+    isFetching,
+    isFetchingNextPage,
+    isFetchNextPageError,
+  } = useInfiniteProjects(
     {
       keyword: keyword || undefined,
       tags: selectedTags.length ? selectedTags : undefined,
       sort,
-      page: page - 1,
       size: BROWSE_PROJECT_PAGE_SIZE,
     },
     isDefaultView ? initialProjects : undefined
   );
 
-  const projects = data?.projects ?? [];
-  const resultCount = data?.total_count ?? 0;
-  const totalPages = Math.max(
-    1,
-    Math.ceil(resultCount / BROWSE_PROJECT_PAGE_SIZE)
+  const projects = Array.from(
+    new Map(
+      data?.pages.flatMap(({ projects }) =>
+        projects.map((project) => [project.project_id, project] as const)
+      )
+    ).values()
   );
+  const resultCount = data?.pages[0]?.total_count ?? 0;
+  const sentinelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (isError) {
+    if (isLoadingError) {
       toast.error('프로젝트 목록을 불러오지 못했습니다');
     }
-  }, [isError]);
+  }, [isLoadingError]);
+
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+    if (
+      !sentinel ||
+      !hasNextPage ||
+      isFetching ||
+      isFetchNextPageError ||
+      typeof IntersectionObserver === 'undefined'
+    ) {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          void fetchNextPage({ cancelRefetch: false });
+        }
+      },
+      { rootMargin: '0px 0px 200px 0px' }
+    );
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [fetchNextPage, hasNextPage, isFetching, isFetchNextPageError, data]);
 
   const handleRegisterProject = () => {
     runProtectedAction(() => router.push('/projects/new'));
@@ -76,54 +109,85 @@ function HomeProjectBrowse({ initialProjects }: HomeProjectBrowseProps = {}) {
   return (
     <>
       <BrowseSection
-        title="프로젝트 둘러보기"
-        headingLevel={1}
-        description="사이드 프로젝트를 둘러보고, 서비스를 직접 테스트하며 사용성 피드백을 나눠보세요."
-        action={
-          <Button
-            size="medium"
-            onClick={handleRegisterProject}
-            leftIcon={
-              <span
-                aria-hidden
-                className="size-5 bg-gray-50 mask-[url(/icons/flag.svg)] mask-center mask-contain mask-no-repeat"
-              />
-            }
-          >
-            내 프로젝트 등록하기
-          </Button>
+        header={
+          <div className="flex flex-col gap-6 border-b border-divider-default pb-4">
+            <header className="flex items-center justify-between gap-4">
+              <div className="flex min-w-0 flex-col gap-1">
+                <h2 className="text-h1 text-text-default">프로젝트 둘러보기</h2>
+                <p className="text-b3 text-text-sub">
+                  사이드 프로젝트를 둘러보고, 서비스를 직접 테스트하며 사용성
+                  피드백을 나눠보세요.
+                </p>
+              </div>
+              <Button
+                type="button"
+                size="medium"
+                className="w-40.5 shrink-0 rounded-lg px-3 font-medium"
+                onClick={handleRegisterProject}
+                leftIcon={
+                  <span
+                    aria-hidden
+                    className="size-5 shrink-0 bg-current mask-[url(/icons/plus.svg)] mask-center mask-contain mask-no-repeat"
+                  />
+                }
+              >
+                내 프로젝트 등록하기
+              </Button>
+            </header>
+
+            <div className="flex items-center justify-between gap-4">
+              <form
+                role="search"
+                className="w-90"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  handleSearch();
+                }}
+              >
+                <Input
+                  size="medium"
+                  aria-label="프로젝트 검색"
+                  placeholder="키워드나 프로젝트를 검색해 보세요"
+                  value={keywordInput}
+                  onChange={(event) => setKeywordInput(event.target.value)}
+                  className="h-10 rounded-lg border-transparent py-0 shadow-[0_1px_1px_#0000000f]"
+                  icon={
+                    <button
+                      type="submit"
+                      aria-label="검색"
+                      className="flex size-5 cursor-pointer items-center justify-center"
+                    >
+                      <span
+                        aria-hidden
+                        className="size-4 bg-text-sub mask-[url(/icons/search.svg)] mask-center mask-contain mask-no-repeat"
+                      />
+                    </button>
+                  }
+                />
+              </form>
+            </div>
+          </div>
         }
-        searchPlaceholder="관심 있는 키워드나 프로젝트를 검색해 보세요"
-        keyword={keywordInput}
-        onKeywordChange={setKeywordInput}
-        onSearch={handleSearch}
-        tags={PROJECT_TAGS}
-        selectedTagValues={selectedTags}
-        onToggleTag={handleToggleTag}
         onResetTags={handleResetTags}
         resultCount={isPending ? 0 : resultCount}
         emptyTitle="조건에 맞는 프로젝트가 없어요"
         sortOptions={PROJECT_SORT_OPTIONS}
         sortValue={sort}
         onSortChange={handleSortChange}
-        page={page}
-        totalPages={totalPages}
-        onPageChange={setPage}
         isLoading={isPending}
-        isError={isError}
+        isError={isLoadingError}
       >
         <ul
           className="flex flex-col gap-3"
-          aria-busy={isPending}
-          aria-live="polite"
+          aria-busy={isPending || isFetchingNextPage}
         >
           {isPending ? (
             Array.from({ length: BROWSE_PROJECT_PAGE_SIZE }, (_, index) => (
               <li key={index}>
-                <BrowseCardSkeleton />
+                <ProjectBrowseCardSkeleton />
               </li>
             ))
-          ) : isError ? (
+          ) : isLoadingError ? (
             <li className="text-b2 rounded-2xl bg-bg-deep px-5 py-16 text-center text-text-sub">
               프로젝트 목록을 불러오지 못했습니다
             </li>
@@ -143,9 +207,29 @@ function HomeProjectBrowse({ initialProjects }: HomeProjectBrowseProps = {}) {
               </li>
             ))
           )}
+          {isFetchingNextPage && (
+            <li>
+              <ProjectBrowseCardSkeleton />
+            </li>
+          )}
         </ul>
+        {hasNextPage && (
+          <div ref={sentinelRef} className="flex justify-center">
+            <Button
+              type="button"
+              size="medium"
+              variant="outline"
+              disabled={isFetching}
+              className={
+                isFetchNextPageError ? undefined : 'sr-only focus:not-sr-only'
+              }
+              onClick={() => void fetchNextPage({ cancelRefetch: false })}
+            >
+              {isFetchNextPageError ? '다시 시도' : '프로젝트 더 불러오기'}
+            </Button>
+          </div>
+        )}
       </BrowseSection>
-
     </>
   );
 }

@@ -108,7 +108,7 @@
 
 ## BrowseCardSkeleton
 
-홈 프로젝트 카드와 QA 모집 카드가 공유하는 로딩 스켈레톤입니다. 썸네일, 텍스트, 메타 정보, 태그 영역의 기본 형태를 유지합니다.
+QA 모집 목록에서 사용하는 로딩 스켈레톤입니다. 썸네일, 텍스트, 메타 정보, 태그 영역의 기본 형태를 유지합니다. 홈 프로젝트 목록은 홈의 `ProjectBrowseCardSkeleton`을 사용합니다.
 
 별도 props는 없습니다.
 
@@ -124,22 +124,24 @@ import { BrowseCardSkeleton } from '@/components/domain/shared/BrowseCardSkeleto
 
 ## BrowseSection
 
-홈 프로젝트 둘러보기와 QA 모집 목록이 공유하는 검색·태그·정렬·페이지네이션 레이아웃입니다. 카드 목록은 `children`으로 받습니다.
+홈 프로젝트 둘러보기와 QA 모집 목록이 공유하는 목록 레이아웃입니다. 검색 결과 수, 정렬, 빈 상태를 공통으로 표시하며, 카드 목록은 `children`으로 받습니다.
 
-페이지 이동 UI는 `components/common/Pagination`을 사용하며, 현재 페이지 상태와 변경 함수는 호출부가 소유합니다.
+홈은 `header`에 검색과 필터 UI를 전달하고 `children`에서 무한 스크롤을 처리합니다. QA 모집 목록은 기본 검색·태그 헤더를 사용하고 페이지네이션에 필요한 값을 전달합니다.
 
 모든 검색·태그·정렬·페이지 상태는 사용하는 도메인 컴포넌트가 관리하는 controlled 구조입니다. 이 컴포넌트는 API 호출이나 실제 필터링·정렬을 수행하지 않습니다.
 
 - 로딩 중에는 `children`을 유지하고 빈 화면과 페이지네이션을 숨깁니다.
 - 에러 중에는 빈 화면과 페이지네이션을 숨깁니다. 에러 UI는 `children`에서 처리합니다.
 - 정상 상태에서 `resultCount === 0`이면 `BrowseEmpty`를 표시합니다.
-- 정상 상태에서 결과가 있으면 페이지네이션을 표시합니다.
+- 정상 상태에서 결과가 있고 `page`, `totalPages`, `onPageChange`가 모두 전달되면 페이지네이션을 표시합니다.
 
 ### Props
 
 | prop | type | default | 설명 |
 | --- | --- | --- | --- |
-| `title` | `string` | — | 영역 제목 |
+| `header` | `ReactNode` | — | 커스텀 헤더. 전달하면 `title`부터 `onToggleTag`까지의 기본 헤더 props와 `maxSelectedTags`는 사용하지 않음 |
+| `title` | `string` | — | 기본 헤더의 영역 제목 |
+| `headingLevel` | `1 \| 2` | `2` | 기본 헤더의 제목 레벨 |
 | `description` | `string` | — | 제목 아래 설명 |
 | `action` | `ReactNode` | — | 오른쪽 CTA |
 | `searchPlaceholder` | `string` | — | 검색 입력 placeholder |
@@ -157,9 +159,9 @@ import { BrowseCardSkeleton } from '@/components/domain/shared/BrowseCardSkeleto
 | `sortValue` | `string` | — | 선택된 정렬 값 |
 | `onSortChange` | `(value: string) => void` | — | 정렬 변경 |
 | `children` | `ReactNode` | — | 카드·스켈레톤·에러 목록 |
-| `page` | `number` | — | 현재 페이지, 1부터 시작 |
-| `totalPages` | `number` | — | 전체 페이지 수 |
-| `onPageChange` | `(page: number) => void` | — | 페이지 변경 |
+| `page` | `number` | — | 선택 항목. 현재 페이지, 1부터 시작 |
+| `totalPages` | `number` | — | 선택 항목. 전체 페이지 수 |
+| `onPageChange` | `(page: number) => void` | — | 선택 항목. 페이지 변경 |
 | `isLoading` | `boolean` | `false` | 로딩 상태 |
 | `isError` | `boolean` | `false` | 에러 상태 |
 | `className` | `string` | — | 섹션 추가 클래스 |
@@ -198,6 +200,8 @@ import { BrowseCardSkeleton } from '@/components/domain/shared/BrowseCardSkeleto
 ## BrowseEmpty
 
 정상 상태에서 검색 결과가 0건일 때 `BrowseSection`이 목록 대신 표시하는 빈 화면입니다. 페이지에서 직접 호출하지 않습니다.
+
+흰색 패널에 연한 주황색 타일의 공용 일러스트, 페이지별 제목, 공통 안내 문구와 20px 리셋 아이콘(`/icons/reset.svg`)이 있는 `필터 초기화` 버튼을 중앙 정렬합니다.
 
 태그 상태는 사용하는 도메인 컴포넌트가 관리하며, 이 컴포넌트는 전달받은 `onResetTags`를 실행합니다.
 

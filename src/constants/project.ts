@@ -25,7 +25,7 @@ const PROJECT_SORT_OPTIONS: { value: ProjectSort; label: string }[] = [
 ];
 
 const DEFAULT_PROJECT_PAGE_SIZE = 12;
-const BROWSE_PROJECT_PAGE_SIZE = 5;
+const BROWSE_PROJECT_PAGE_SIZE = 6;
 const RANKING_PROJECT_PAGE_SIZE = 5;
 
 const PROJECT_TITLE_MAX_LENGTH = 50;
