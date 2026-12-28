@@ -12,7 +12,7 @@ import { PROJECT_TAG_LABEL, PROJECT_TAGS } from '@/constants/project';
 import { BROWSE_QA_PAGE_SIZE, QA_SORT_OPTIONS } from '@/constants/qa';
 import { useQaRecruitments } from '@/hooks/useQaRecruitments';
 import { getQaDaysRemaining } from '@/lib/qa/deadline';
-import { useBrowseQuery } from '@/hooks/useBrowseQuery';
+import { isLegacyTag, useBrowseQuery } from '@/hooks/useBrowseQuery';
 
 function QaBrowse() {
   const {
@@ -27,7 +27,10 @@ function QaBrowse() {
     toggleTag,
     resetTags,
     setSort,
-  } = useBrowseQuery(QA_SORT_OPTIONS, 'LATEST');
+  } = useBrowseQuery(QA_SORT_OPTIONS, 'LATEST', {
+    isTag: isLegacyTag,
+    maxTags: 5,
+  });
 
   const { data, isPending, isError } = useQaRecruitments({
     keyword: keyword || undefined,

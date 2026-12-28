@@ -8,14 +8,13 @@ import {
   type ProjectListParams,
   type ProjectListResponse,
   type ProjectSort,
-  type ProjectTag,
 } from '@/types/project';
 
 const PROJECTS_PATH = '/api/projects';
 
 type NormalizedProjectListParams = {
   keyword?: string;
-  tags?: ProjectTag[];
+  tags?: string[];
   sort: ProjectSort;
   page: number;
   size: number;

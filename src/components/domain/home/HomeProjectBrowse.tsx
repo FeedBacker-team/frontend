@@ -10,32 +10,53 @@ import { useActionGuard } from '@/components/domain/auth/ActionGuardProvider';
 import { ProjectBrowseCard } from '@/components/domain/home/ProjectBrowseCard';
 import { ProjectBrowseCardSkeleton } from '@/components/domain/home/ProjectBrowseCardSkeleton';
 import { BrowseSection } from '@/components/domain/shared/BrowseSection';
+import { BrowseFilterPopover } from '@/components/domain/shared/BrowseFilterPopover';
 import {
   BROWSE_PROJECT_PAGE_SIZE,
   PROJECT_SORT_OPTIONS,
   PROJECT_TAG_LABEL,
 } from '@/constants/project';
 import { useInfiniteProjects } from '@/hooks/useProjects';
-import { useBrowseQuery } from '@/hooks/useBrowseQuery';
+import { isLegacyTag, useBrowseQuery } from '@/hooks/useBrowseQuery';
+import { useTags } from '@/hooks/useTags';
+import { groupFilterTags } from '@/lib/project/groupFilterTags';
 import type { ProjectListResponse } from '@/types/project';
 
 type HomeProjectBrowseProps = {
   initialProjects?: ProjectListResponse;
 };
 
+function isTagCode(value: string): value is string {
+  return value.trim().length > 0;
+}
+
 function HomeProjectBrowse({ initialProjects }: HomeProjectBrowseProps = {}) {
   const router = useRouter();
   const { runProtectedAction } = useActionGuard();
+  const tagsQuery = useTags();
+  const tagOptions = tagsQuery.data ?? [];
+  const tagLabels = new Map(
+    tagOptions.map(({ code, displayName }) => [code, displayName])
+  );
+  const filterGroups = groupFilterTags(tagOptions);
+
+  function getTagLabel(code: string) {
+    return (
+      tagLabels.get(code) ?? (isLegacyTag(code) ? PROJECT_TAG_LABEL[code] : code)
+    );
+  }
   const {
     keywordInput,
     setKeywordInput,
     keyword,
     selectedTags,
+    setTags,
+    toggleTag,
     sort,
     search: handleSearch,
     resetTags: handleResetTags,
     setSort: handleSortChange,
-  } = useBrowseQuery(PROJECT_SORT_OPTIONS, 'LATEST');
+  } = useBrowseQuery(PROJECT_SORT_OPTIONS, 'LATEST', { isTag: isTagCode });
 
   // 서버에서 미리 받아온 데이터는 기본 화면(검색어·태그 없는 1페이지)일 때만 재사용한다.
   // 그 외에는 필터와 맞지 않는 데이터를 잘못 보여줄 수 있어 넘기지 않는다.
@@ -165,7 +186,40 @@ function HomeProjectBrowse({ initialProjects }: HomeProjectBrowseProps = {}) {
                   }
                 />
               </form>
+              <BrowseFilterPopover
+                groups={filterGroups}
+                getLabel={getTagLabel}
+                selected={selectedTags}
+                onApply={setTags}
+                applyLabel="프로젝트 보기"
+                isLoading={tagsQuery.isPending}
+                isError={tagsQuery.isLoadingError}
+                onRetry={() => void tagsQuery.refetch()}
+              />
             </div>
+            {selectedTags.length > 0 && (
+              <ul aria-label="적용한 필터" className="-mt-3 flex flex-wrap gap-2">
+                {selectedTags.map((tag) => (
+                  <li key={tag}>
+                    <Button
+                      type="button"
+                      size="small"
+                      variant="secondary"
+                      aria-label={`${getTagLabel(tag)} 필터 제거`}
+                      onClick={() => toggleTag(tag)}
+                      rightIcon={
+                        <span
+                          aria-hidden
+                          className="size-3 shrink-0 bg-current mask-[url(/icons/x.svg)] mask-center mask-contain mask-no-repeat"
+                        />
+                      }
+                    >
+                      {getTagLabel(tag)}
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         }
         onResetTags={handleResetTags}
@@ -198,7 +252,7 @@ function HomeProjectBrowse({ initialProjects }: HomeProjectBrowseProps = {}) {
                   projectId={project.project_id}
                   title={project.title}
                   description={project.description}
-                  tags={project.tags.map((tag) => PROJECT_TAG_LABEL[tag])}
+                  tags={project.tags.map(getTagLabel)}
                   thumbnailUrl={project.thumbnail_url}
                   publishedAt={project.created_at}
                   viewCount={project.view_count}

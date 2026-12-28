@@ -6,19 +6,25 @@ import { useSearchParams } from 'next/navigation';
 import { PROJECT_TAGS } from '@/constants/project';
 import type { ProjectTag } from '@/types/project';
 
-function readTags(params: URLSearchParams) {
-  return [...new Set((params.get('tags') ?? '').split(','))]
-    .filter((tag): tag is ProjectTag =>
-      PROJECT_TAGS.some(({ value }) => value === tag)
-    )
-    .slice(0, 5);
+function isLegacyTag(value: string): value is ProjectTag {
+  return PROJECT_TAGS.some((tag) => tag.value === value);
 }
 
 /** URL을 목록 상태의 기준으로 사용한다. 검색 입력 중인 값만 로컬에 보관한다. */
-function useBrowseQuery<Sort extends string>(
+function useBrowseQuery<Sort extends string, Tag extends string>(
   sortOptions: readonly { value: Sort; label: string }[],
-  defaultSort: Sort
+  defaultSort: Sort,
+  { isTag, maxTags }: {
+    isTag: (value: string) => value is Tag;
+    maxTags?: number;
+  }
 ) {
+  function readTags(params: URLSearchParams) {
+    return [...new Set((params.get('tags') ?? '').split(','))]
+      .filter(isTag)
+      .slice(0, maxTags);
+  }
+
   const searchParams = useSearchParams();
   const query = searchParams.toString();
   const params = new URLSearchParams(query);
@@ -66,25 +72,31 @@ function useBrowseQuery<Sort extends string>(
   }
 
   function toggleTag(value: string) {
-    if (!PROJECT_TAGS.some((tag) => tag.value === value)) return;
-    const tag = value as ProjectTag;
+    if (!isTag(value)) return;
     updateQuery((next) => {
       const tags = readTags(next);
-      if (!tags.includes(tag) && tags.length >= 5) return;
-      const updated = tags.includes(tag)
-        ? tags.filter((item) => item !== tag)
-        : [...tags, tag];
+      if (!tags.includes(value) && maxTags !== undefined && tags.length >= maxTags) {
+        return;
+      }
+      const updated = tags.includes(value)
+        ? tags.filter((item) => item !== value)
+        : [...tags, value];
       if (updated.length) next.set('tags', updated.join(','));
       else next.delete('tags');
       next.set('page', '1');
     });
   }
 
-  function resetTags() {
+  function setTags(values: readonly Tag[]) {
     updateQuery((next) => {
-      next.delete('tags');
+      if (values.length) next.set('tags', values.join(','));
+      else next.delete('tags');
       next.set('page', '1');
     });
+  }
+
+  function resetTags() {
+    setTags([]);
   }
 
   function setSort(value: string) {
@@ -102,6 +114,7 @@ function useBrowseQuery<Sort extends string>(
     keywordInput,
     setKeywordInput: (value: string) => setDraft({ query, value }),
     selectedTags,
+    setTags,
     toggleTag,
     resetTags,
     sort,
@@ -110,4 +123,4 @@ function useBrowseQuery<Sort extends string>(
   };
 }
 
-export { useBrowseQuery };
+export { isLegacyTag, useBrowseQuery };

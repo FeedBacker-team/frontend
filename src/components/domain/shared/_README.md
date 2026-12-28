@@ -219,3 +219,34 @@ import { BrowseCardSkeleton } from '@/components/domain/shared/BrowseCardSkeleto
   onResetTags={handleResetTags}
 />
 ```
+
+---
+
+## BrowseFilterPopover
+
+팝오버는 필터 버튼 아래 12px에 오른쪽 끝을 맞춰 열립니다. 화면 공간에 따라 방향이나 정렬을 바꾸지 않습니다. 높이는 태그 목록과 하단 버튼에 맞춰 늘어나며, 화면 아래로 넘어간 부분은 페이지를 스크롤해 볼 수 있습니다.
+
+호출부가 넘긴 그룹별 태그를 선택하는 필터 팝오버입니다. 현재 홈 프로젝트 목록에서 사용합니다. 팝오버를 열면 적용된 값을 임시 선택으로 복사하며, 초기화는 임시 선택만 비웁니다. 적용 버튼을 눌러야 선택값이 호출부에 전달됩니다. 적용 가능한 선택값이 없거나 태그를 불러오는 중·오류 상태이면 적용을 비활성화합니다.
+
+태그 목록 조회, 그룹 구성, URL 갱신, 프로젝트 재조회는 호출부가 처리합니다. 홈은 `GET /api/tags`의 `group`과 `groupDisplayName`으로 그룹을 구성하며, 그룹 정보가 없는 응답은 단일 태그 그룹으로 표시합니다. 표시할 그룹이 없으면 팝오버에 빈 상태를 표시합니다.
+
+### Props
+
+- `groups`: 그룹 제목 `label`과 태그 코드 배열 `values`로 구성된 목록
+- `getLabel`: 태그 코드를 표시 이름으로 변환하는 함수
+- `selected`: 현재 적용된 태그 코드 배열
+- `onApply`: 적용 가능한 임시 선택값을 전달받는 함수
+- `applyLabel`: 적용 버튼 문구
+- `maxSelected`: 선택 개수 제한. 생략하면 제한 없음
+- `isLoading`, `isError`: 태그 목록 상태. 둘 다 기본값은 `false`
+- `onRetry`: 오류 화면의 재시도 콜백
+
+```tsx
+<BrowseFilterPopover
+  groups={filterGroups}
+  getLabel={getTagLabel}
+  selected={selectedTags}
+  onApply={setTags}
+  applyLabel="프로젝트 보기"
+/>
+```

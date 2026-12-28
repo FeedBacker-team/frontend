@@ -5,6 +5,8 @@ const TAGS_PATH = '/api/tags';
 type TagItem = {
   code: string;
   displayName: string;
+  group?: string;
+  groupDisplayName?: string;
 };
 
 function isTagItem(value: unknown): value is TagItem {
@@ -16,7 +18,10 @@ function isTagItem(value: unknown): value is TagItem {
     value.code.length > 0 &&
     'displayName' in value &&
     typeof value.displayName === 'string' &&
-    value.displayName.length > 0
+    value.displayName.length > 0 &&
+    (!('group' in value) || typeof value.group === 'string') &&
+    (!('groupDisplayName' in value) ||
+      typeof value.groupDisplayName === 'string')
   );
 }
 
