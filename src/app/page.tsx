@@ -5,6 +5,8 @@ import { ScrollToTopButton } from '@/components/common/ScrollToTopButton';
 import { HomeBanner } from '@/components/domain/home/HomeBanner';
 import { HomeProjectBrowse } from '@/components/domain/home/HomeProjectBrowse';
 import { HomeRankedProjects } from '@/components/domain/home/HomeRankedProjects';
+import { HomeAccountCard } from '@/components/domain/home/sidebar/HomeAccountCard';
+import { HomeSocialLinks } from '@/components/domain/home/sidebar/HomeSocialLinks';
 import { TagUpdateNoticeDialog } from '@/components/domain/home/TagUpdateNoticeDialog';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from '@/constants/metadata';
@@ -92,16 +94,18 @@ export default async function Home() {
       <JsonLd data={HOME_STRUCTURED_DATA} />
       <TagUpdateNoticeDialog />
       <h1 className="sr-only">{SITE_TITLE}</h1>
-      <div className="flex gap-10">
-        <div className="flex min-w-0 flex-1 flex-col gap-10">
+      <div className="mx-auto flex w-[1272px] gap-15">
+        <div className="flex min-w-0 flex-1 flex-col gap-20">
           <HomeBanner />
           <HomeProjectBrowse initialProjects={projects} />
         </div>
-        <aside className="flex w-80 shrink-0 flex-col gap-14">
+        <aside className="flex w-68 shrink-0 flex-col gap-12.5">
+          <HomeAccountCard />
           <HomeRankedProjects
             initialPopular={popular}
             initialWebTrend={webTrend}
           />
+          <HomeSocialLinks />
         </aside>
       </div>
       <ScrollToTopButton className="fixed right-10 bottom-30 z-50" />

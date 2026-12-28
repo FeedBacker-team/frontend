@@ -6,11 +6,9 @@ import Image from 'next/image';
 import { UserError } from '@/apis/users';
 import { Badge } from '@/components/common/Badge';
 import { MyAcornHistoryDialog } from '@/components/domain/mypage/overview/MyAcornHistoryDialog';
-import { MyGrowthInfoDialog } from '@/components/domain/mypage/overview/MyGrowthInfoDialog';
-import {
-  ACORN_TRANSACTIONS_PAGE_SIZE,
-  getTreeStageByHumidity,
-} from '@/constants/mypage';
+import { GrowthInfoDialog } from '@/components/domain/shared/GrowthInfoDialog';
+import { getTreeStageByHumidity } from '@/constants/growth';
+import { ACORN_TRANSACTIONS_PAGE_SIZE } from '@/constants/mypage';
 import { useAcornHistories } from '@/hooks/useAcornHistory';
 import { useProfile } from '@/hooks/useProfile';
 
@@ -45,7 +43,7 @@ function MyGrowthSummary() {
         />
         나무 단계 · 습도란?
       </button>
-      <MyGrowthInfoDialog open={isInfoOpen} onOpenChange={setIsInfoOpen} />
+      <GrowthInfoDialog open={isInfoOpen} onOpenChange={setIsInfoOpen} />
 
       <div className="grid grid-cols-[77fr_139fr] gap-5">
         <button

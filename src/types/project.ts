@@ -21,7 +21,7 @@ type ProjectSort = 'LATEST' | 'VIEW_COUNT';
 
 type ProjectListParams = {
   keyword?: string;
-  tags?: ProjectTag[];
+  tags?: string[];
   sort?: ProjectSort;
   page?: number;
   size?: number;
@@ -32,7 +32,7 @@ type ProjectCard = {
   title: string;
   description: string;
   thumbnail_url: string | null;
-  tags: ProjectTag[];
+  tags: string[];
   created_at: string;
   view_count: number;
   is_pinned?: boolean;

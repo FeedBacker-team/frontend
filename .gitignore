@@ -42,7 +42,10 @@ yarn-error.log*
 next-env.d.ts
 
 # cursor
-.cursor
+/.cursor/*
+!/.cursor/rules/
+/.cursor/rules/*
+!/.cursor/rules/project-guidance.mdc
 
 # pnpm
 .pnpm-store

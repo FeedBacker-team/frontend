@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 
 import { getProjects } from '@/apis/project';
 import {
@@ -48,6 +53,24 @@ function useProjects(
     queryFn: ({ signal }) => getProjects(params, signal),
     initialData,
     initialDataUpdatedAt: initialData ? 0 : undefined,
+  });
+}
+
+function useInfiniteProjects(
+  params: Omit<ProjectListParams, 'page'>,
+  initialPage?: ProjectListResponse
+) {
+  return useInfiniteQuery({
+    queryKey: projectKeys.infiniteList(params),
+    initialPageParam: 0,
+    queryFn: ({ pageParam, signal }) =>
+      getProjects({ ...params, page: pageParam }, signal),
+    getNextPageParam: (lastPage, _pages, lastPageParam) =>
+      lastPage.has_next ? lastPageParam + 1 : undefined,
+    initialData: initialPage
+      ? { pages: [initialPage], pageParams: [0] }
+      : undefined,
+    initialDataUpdatedAt: initialPage ? 0 : undefined,
   });
 }
 
@@ -140,6 +163,7 @@ function useMyProjects({ enabled = true }: UseMyProjectsOptions = {}) {
 export {
   useCreateProject,
   useDeleteProject,
+  useInfiniteProjects,
   useMyProjects,
   useProjectDetail,
   useProjects,
