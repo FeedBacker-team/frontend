@@ -6,10 +6,11 @@ import Link from 'next/link';
 
 import { AuthError } from '@/apis/auth';
 import { requestPasswordReset, resetPassword } from '@/apis/auth/passwordReset';
-import { Button, buttonVariants } from '@/components/common/Button';
+import { Button } from '@/components/common/Button';
 import { Input } from '@/components/common/Input';
 import { AuthLayout } from '@/components/domain/auth/AuthLayout';
 import { FieldError } from '@/components/domain/auth/FieldError';
+import { PasswordResetCompleteCard } from '@/components/domain/auth/PasswordResetCompleteCard';
 import { emailSchema } from '@/lib/schemas/auth';
 import { cn } from '@/lib/utils';
 
@@ -190,27 +191,7 @@ function PasswordResetForm() {
   if (step.type === 'complete') {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-bg-deep px-4 py-10">
-        <div className="flex w-full max-w-84 flex-col gap-8 rounded-xl bg-bg-default p-5 pt-7 shadow-xs">
-          <div className="flex flex-col items-center gap-5 text-center">
-            <div className="flex size-12 items-center justify-center rounded-lg bg-rust-50">
-              <span
-                aria-hidden
-                className="size-8 bg-rust-600 mask-[url(/icons/check.svg)] mask-center mask-contain mask-no-repeat"
-              />
-            </div>
-            <div className="flex flex-col gap-1">
-              <h1 className="text-h3 text-text-default">비밀번호가 재설정되었어요.</h1>
-              <p className="text-b3 text-text-sub">
-                비밀번호가 변경되었어요.
-                <br />
-                새 비밀번호로 다시 로그인해 주세요.
-              </p>
-            </div>
-          </div>
-          <Link href="/login" className={buttonVariants({ size: 'large' })}>
-            지금 로그인하기
-          </Link>
-        </div>
+        <PasswordResetCompleteCard />
       </div>
     );
   }

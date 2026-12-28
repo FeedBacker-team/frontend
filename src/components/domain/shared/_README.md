@@ -4,6 +4,28 @@
 
 > `domain/shared`의 컴포넌트를 추가·수정·이동·삭제할 때는 이 문서도 같은 작업에서 갱신합니다.
 
+## LoginRequiredDialog
+
+로그인이 필요한 작업에 접근했을 때 사용하는 안내 모달입니다. v2 기준 너비 344px, H3 제목과 B3 설명, 높이 48px 버튼을 사용합니다. `둘러보기`는 모달을 닫고, `로그인하기`는 닫은 뒤 `/login`으로 이동합니다.
+
+`open`과 `onOpenChange`는 호출부에서 관리합니다.
+
+```tsx
+<LoginRequiredDialog open={isOpen} onOpenChange={setIsOpen} />
+```
+
+## ProfileRequiredDialog
+
+프로필 작성이 필요한 작업에 접근할 때 표시하는 안내 모달입니다. v2 기준 너비 364px, H3 제목과 B3 설명, 높이 48px 버튼을 사용합니다. `닫기`는 `onClose`와 `onOpenChange(false)`를 호출하고, `프로필 완성하기`는 `onCompleteProfile`을 호출합니다. 완료 콜백이 없으면 모달을 닫습니다.
+
+```tsx
+<ProfileRequiredDialog
+  open={isOpen}
+  onOpenChange={setIsOpen}
+  onCompleteProfile={goToProfile}
+/>
+```
+
 ## ImageViewer
 
 여러 이미지를 모달에서 크게 확인하는 controlled 이미지 뷰어입니다. QA 작성 화면의 로컬 미리보기와 상세 화면의 서버 이미지처럼 URL로 표현할 수 있는 이미지에 공통으로 사용합니다.
